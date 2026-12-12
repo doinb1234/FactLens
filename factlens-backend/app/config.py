@@ -6,9 +6,12 @@ import os
 from pathlib import Path
 
 
-def _load_dotenv() -> None:
-    """简单解析项目根目录的 .env 文件（不依赖第三方库）。"""
-    env_path = Path(__file__).resolve().parent.parent / ".env"
+def _load_dotenv(path=None) -> None:
+    """简单解析项目根目录的 .env 文件（不依赖第三方库）。
+
+    已存在于环境变量中的键不会被覆盖（外部环境优先）。path 参数供单元测试注入。
+    """
+    env_path = Path(path) if path else Path(__file__).resolve().parent.parent / ".env"
     if not env_path.exists():
         return
     try:
@@ -34,19 +37,24 @@ def _get(name: str, default: str = "") -> str:
 
 
 class Config:
-    # ---- 大模型（OpenAI 兼容接口）----
-    # 有 key 就走真 AI；没有 key 时后端会自动降级为“搜索 + 规则判定”，也能跑。
-    LLM_API_KEY = _get("LLM_API_KEY")
-    # 兼容智谱 / DeepSeek / 豆包 / Kimi / OpenAI 等
-    LLM_BASE_URL = _get("LLM_BASE_URL", "https://open.bigmodel.cn/api/paas/v4")
-    LLM_MODEL = _get("LLM_MODEL", "glm-4.7-flash")
+    """运行配置。实例化时读取环境变量，便于测试注入与热更新。
 
-    # ---- 搜索 ----
-    SEARCH_RESULTS_PER_CLAIM = int(_get("SEARCH_RESULTS_PER_CLAIM", "4"))
+    ---- 大模型（OpenAI 兼容接口）----
+    有 key 就走真 AI；没有 key 时后端会自动降级为“搜索 + 规则判定”，也能跑。
+    兼容智谱 / DeepSeek / 豆包 / Kimi / OpenAI 等。
+    """
 
-    # ---- 服务 ----
-    HOST = _get("HOST", "0.0.0.0")
-    PORT = int(_get("PORT", "8000"))
+    def __init__(self):
+        self.LLM_API_KEY = _get("LLM_API_KEY")
+        self.LLM_BASE_URL = _get("LLM_BASE_URL", "https://open.bigmodel.cn/api/paas/v4")
+        self.LLM_MODEL = _get("LLM_MODEL", "glm-4.7-flash")
+
+        # ---- 搜索 ----
+        self.SEARCH_RESULTS_PER_CLAIM = int(_get("SEARCH_RESULTS_PER_CLAIM", "4"))
+
+        # ---- 服务 ----
+        self.HOST = _get("HOST", "0.0.0.0")
+        self.PORT = int(_get("PORT", "8000"))
 
 
 config = Config()

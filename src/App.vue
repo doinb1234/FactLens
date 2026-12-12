@@ -1,9 +1,11 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
-import { ElMessage } from 'element-plus'
+// ElMessage 由 unplugin-auto-import 按需注入（见 vite.config.js）
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'https://factlens.pythonanywhere.com'
+// beta 冲刺起后端部署在 Vercel；本地联调可用 VITE_API_BASE 覆盖
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://factlens.vercel.app'
+const CHECK_TIMEOUT_MS = 100 * 1000
 
 const currentPage = ref('home')
 const inputText = ref('')
@@ -16,6 +18,7 @@ const historyKeyword = ref('')
 const reportCard = ref(null)
 const activeHelp = ref('')
 const isDark = ref(false)
+const checkError = ref('')
 
 const exampleCases = [
   {
@@ -136,12 +139,18 @@ const checkInfo = async (fromHistory = false) => {
   }
 
   isChecking.value = true
+  checkError.value = ''
+
+  // 超时控制（alpha 遗留问题：请求超时时前端会一直等待，没有明确反馈）
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), CHECK_TIMEOUT_MS)
 
   try {
     const resp = await fetch(`${API_BASE}/api/check`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text })
+      body: JSON.stringify({ text }),
+      signal: controller.signal
     })
 
     if (!resp.ok) {
@@ -177,8 +186,13 @@ const checkInfo = async (fromHistory = false) => {
     ElMessage.success('核查完成')
   } catch (error) {
     console.error('核查过程发生错误：', error)
-    ElMessage.error(error.message || '核查过程中出现错误，请重试')
+    const message = error?.name === 'AbortError'
+      ? `核查超时（超过 ${CHECK_TIMEOUT_MS / 1000} 秒无响应），请稍后重试，或尝试缩短输入内容。`
+      : (error.message || '核查过程中出现错误，请重试')
+    checkError.value = message
+    ElMessage.error(message)
   } finally {
+    clearTimeout(timer)
     isChecking.value = false
   }
 }
@@ -470,6 +484,20 @@ const recheckInfo = () => {
             <span>ⓘ</span>
             请尽量提供完整的信息，以便后续进行分析。
           </div>
+        </div>
+
+        <!-- 核查失败提示：请求失败/超时时给出可读反馈并可一键重试（beta 新增） -->
+        <div v-if="checkError" class="error-banner" role="alert">
+          <div class="error-banner-text">
+            <span class="error-banner-icon">⚠</span>
+            <div>
+              <strong>核查未能完成</strong>
+              <p>{{ checkError }}</p>
+            </div>
+          </div>
+          <el-button type="danger" plain size="small" @click="checkInfo()" :disabled="isChecking">
+            重试
+          </el-button>
         </div>
 
         <!-- 核查结果 -->
@@ -846,6 +874,41 @@ textarea {
 
 .app-container {
   min-height: 100vh;
+}
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 14px 18px;
+  border: 1px solid #f0c9c9;
+  border-radius: 10px;
+  background: #fdf3f3;
+  color: #8c3d3d;
+}
+
+.error-banner-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.error-banner-icon {
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.error-banner strong {
+  display: block;
+  font-size: 14px;
+}
+
+.error-banner p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #a05c5c;
 }
 
 .sidebar {

@@ -42,3 +42,7 @@ __screenshots__/
 tools/__pycache__/
 __pycache__/
 *.pyc
+
+# Secrets & deployment
+.env
+.vercel

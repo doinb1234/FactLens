@@ -116,9 +116,15 @@ def build(text: str, judgment, sources, used_llm: bool = True) -> dict:
     notice = ""
 
     if isinstance(raw, dict):
+        seen_event_names: set[str] = set()
         for item in (raw.get("historical_events") or [])[: MAX_EVENTS * 2]:
             cleaned = _clean_event(item, source_map)
             if cleaned:
+                # 按名称去重：模型可能对同一事件给出重复条目（alpha 遗留的“事件重复”问题）
+                key = cleaned["name"].strip().lower()
+                if key and key in seen_event_names:
+                    continue
+                seen_event_names.add(key)
                 events.append(cleaned)
             if len(events) >= MAX_EVENTS:
                 break

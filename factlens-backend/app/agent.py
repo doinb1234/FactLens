@@ -44,12 +44,15 @@ def _clean_claims(text: str) -> list[str]:
 def _judge_no_llm(text: str, claims_evidence: list[dict]) -> dict:
     """无 key 时的保守判定：只采信与断言“真正相关”的来源，拿不准就标无法核实。"""
     def is_relevant(s: dict, claim: str) -> bool:
-        words = [w for w in re.split(r"[\s，。！？!?、：:；;（）()“”\"'0-9一二三四五六七八九十]+", claim)
-                 if 2 <= len(w) <= 10]
+        # 复用检索层的查询分词（按停用字切分），修复“断言只有一整句时
+        # 永远匹配不到任何来源”的问题（alpha 遗留）
+        words = searcher._query_words(claim)
         if not words:
             return True
         blob = (s.get("title", "") + " " + s.get("snippet", "")).lower()
-        return sum(1 for w in words if w in blob) >= 2
+        hits = sum(1 for w in words if w in blob)
+        # 词少时要求全命中，词多时至少命中两个
+        return hits >= max(1, min(2, len(words)))
 
     relevant = []
     authority_relevant = 0
@@ -119,7 +122,9 @@ def check(text: str) -> dict:
 
     # 1) 拆解断言
     if llm.available():
-        claims = llm.decompose_claims(text)
+        # 单句输入直接作为一条断言，省一次大模型调用，
+        # 缩短总耗时以适配服务端函数时长上限（beta 优化）
+        claims = llm.decompose_claims(text) if len(_clean_claims(text)) > 1 else None
     else:
         claims = None
     claims = claims or _clean_claims(text)

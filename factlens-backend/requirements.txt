@@ -1,4 +1,4 @@
+# 生产依赖（Vercel 部署只安装这个文件）
 fastapi>=0.110
-uvicorn[standard]>=0.29
 requests>=2.31
 pydantic>=2.5

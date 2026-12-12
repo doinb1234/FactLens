@@ -9,7 +9,7 @@ import requests
 
 from .config import config
 
-_TIMEOUT = 60
+_TIMEOUT = 55  # 低于 Vercel 函数 60s 上限，超时能给出干净的错误而不是被平台掐断
 
 
 class LLMUnavailable(Exception):
@@ -20,7 +20,7 @@ def available() -> bool:
     return bool(config.LLM_API_KEY)
 
 
-def _chat(messages: list[dict], temperature: float = 0.2, max_tokens: int = 1200) -> str:
+def _chat(messages: list[dict], temperature: float = 0.2, max_tokens: int = 2000) -> str:
     if not available():
         raise LLMUnavailable()
     payload = {
@@ -44,8 +44,12 @@ def _chat(messages: list[dict], temperature: float = 0.2, max_tokens: int = 1200
     return data["choices"][0]["message"]["content"].strip()
 
 
-def _chat_json(messages: list[dict], temperature: float = 0.2, max_tokens: int = 2000) -> dict:
-    """要求模型输出 JSON，并尝试解析。"""
+def _chat_json(messages: list[dict], temperature: float = 0.2, max_tokens: int = 6000) -> dict:
+    """要求模型输出 JSON，并尝试解析。
+
+    推理型模型（如 deepseek-v4-pro）的思考过程也计入 max_tokens，
+    判定 + 现实影响分析是较大的 JSON，因此给足输出预算。
+    """
     content = _chat(messages, temperature=temperature, max_tokens=max_tokens)
     content = content.strip()
     # 去掉可能的 ```json 围栏
