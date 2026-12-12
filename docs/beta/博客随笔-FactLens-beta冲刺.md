@@ -12,7 +12,7 @@
 
 冲刺周期：2026 年 12 月 8 日—12 月 20 日。
 
-项目体验：[FactLens 正式网站](https://factlens-dn7.pages.dev)；团队仓库：[GitHub / FactLens](https://github.com/yyue62353-lab/FactLens)。
+项目体验：[FactLens 正式网站](https://factlens-dn7.pages.dev)（备用入口 [GitHub Pages 版](https://doinb1234.github.io/FactLens/app/)）；团队仓库：[GitHub / FactLens](https://github.com/yyue62353-lab/FactLens)。
 
 ---
 
@@ -252,7 +252,7 @@ beta 我在用例走查和回归上花的时间最多。每次修完一个缺陷
 
 ## 八、交付入口
 
-- 项目体验：[FactLens 正式网站](https://factlens-dn7.pages.dev)
+- 项目体验：[FactLens 正式网站](https://factlens-dn7.pages.dev)（备用入口 [GitHub Pages 版](https://doinb1234.github.io/FactLens/app/)）
 - 团队 GitHub 仓库：[yyue62353-lab/FactLens](https://github.com/yyue62353-lab/FactLens)（beta 全部代码、测试与文档已更新）
+- 发布会 PPT：[FactLens-beta冲刺发布会.pptx](https://github.com/yyue62353-lab/FactLens/blob/main/docs/beta/FactLens-beta%E5%86%B2%E5%88%BA%E5%8F%91%E5%B8%83%E4%BC%9A.pptx)
 - 第一次团队作业 / 第二次团队作业 / 第三次团队作业（alpha 冲刺）链接
-- 发布会 PPT：（待补充链接）
