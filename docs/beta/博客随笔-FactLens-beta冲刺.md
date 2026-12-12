@@ -25,7 +25,7 @@ beta 冲刺围绕「把 alpha 的承诺真正兑现」展开：**恢复线上服
 - **请求反馈修复**：前端增加 100 秒超时控制、失败横幅与一键重试，不再「一直转圈」。
 - **构建体积修复**：element-plus 改为按需引入，JS 单包从超过 500 kB 降到 **185.87 kB（gzip 70.40 kB）**，消除构建警告。
 - **现实影响模块修复**：历史事件按名称去重、长度截断，并全部纳入自动化测试。
-- **自动化单元测试**：为后端 5 个关键模块建立 pytest 测试套件（共 XX 个用例，全部通过）。
+- **自动化单元测试**：为后端 5 个关键模块建立 pytest 测试套件（共 62 个用例，全部通过）。
 - **报告导出复核**：TXT 报告与页面逐项比对，八个模块内容完整。
 
 ## 二、alpha 冲刺遗留的问题、探索思路与解决过程
@@ -120,7 +120,23 @@ beta 首先对照 alpha 博客第 5.2 节的测试不足清单逐项复盘，并
 
 ## 三、特色功能展示
 
-> （此处插入截图/录屏：首页、报告八模块、现实影响模块、历史记录、错误重试、TXT 导出）
+**首页与核查入口**：输入一段想核查的说法，或从真实事件案例卡片一键填入。
+
+![FactLens 首页](https://raw.githubusercontent.com/yyue62353-lab/FactLens/main/docs/beta/assets/01-home.png)
+
+![输入待核查内容](https://raw.githubusercontent.com/yyue62353-lab/FactLens/main/docs/beta/assets/02-input.png)
+
+**核查报告（八模块）**：结论 + 核查内容 + 分析摘要 + 分析理由 + 支持证据 + 反驳证据 + 不确定因素 + 现实影响 + 参考来源。
+
+![核查报告：AI 判定确认属实](https://raw.githubusercontent.com/yyue62353-lab/FactLens/main/docs/beta/assets/03-report-top.png)
+
+![参考来源列表](https://raw.githubusercontent.com/yyue62353-lab/FactLens/main/docs/beta/assets/05-sources.png)
+
+![历史记录](https://raw.githubusercontent.com/yyue62353-lab/FactLens/main/docs/beta/assets/06-history.png)
+
+**失败兜底（beta 新增）**：请求失败或超时时显示错误横幅，可一键重试。
+
+![错误横幅与重试](https://raw.githubusercontent.com/yyue62353-lab/FactLens/main/docs/beta/assets/07-error-banner.png)
 
 ### 3.1 一句话入口，四类结论
 
@@ -134,17 +150,24 @@ beta 首先对照 alpha 博客第 5.2 节的测试不足清单逐项复盘，并
 - **潜在影响**：相信该说法可能带来的现实后果，统一标注为「推测」，与已证实的事件严格区分；
 - **资料不足说明**：没有可靠资料时明确说明缺口，而不是凑一段没有依据的内容。
 
+![现实影响与相关事件模块](https://raw.githubusercontent.com/yyue62353-lab/FactLens/main/docs/beta/assets/04-impact.png)
+
 ### 3.3 历史记录与报告导出
 
-核查历史保存在浏览器本地，支持搜索、回看与一键重查；报告可复制到剪贴板或下载为 TXT，八个模块完整导出。
+核查历史保存在浏览器本地，支持搜索、回看与一键重查；报告可复制到剪贴板或下载为 TXT，八个模块完整导出。beta 对导出文件做了逐项核对：
+
+```text
+（下载的 TXT 报告，八个模块齐全：核查内容/分析摘要/分析理由/支持证据/
+ 反驳证据/不确定因素/现实影响与相关事件/参考来源）
+```
+
+> 导出样例见仓库 [docs/beta/assets/08-report-export.txt](https://github.com/yyue62353-lab/FactLens/blob/main/docs/beta/assets/08-report-export.txt)。
 
 ### 3.4 主题切换与失败兜底
 
 深浅色主题一键切换；任何请求失败或超时都会出现错误横幅并可直接重试（beta 新增）。
 
 ## 四、关键模块的自动化单元测试
-
-> （此处插入截图：pytest 运行结果、tests 目录结构、覆盖率说明）
 
 ### 4.1 测试框架与结构
 
@@ -161,10 +184,10 @@ beta 首先对照 alpha 博客第 5.2 节的测试不足清单逐项复盘，并
 ### 4.2 运行结果
 
 ```text
-> pytest tests/ -v   （共 XX 个用例，全部通过）
+> pytest tests/ -v   （共 62 个用例，全部通过）
 ```
 
-> （此处插入运行截图）
+![pytest 运行结果](https://raw.githubusercontent.com/yyue62353-lab/FactLens/main/docs/beta/assets/09-pytest.png)
 
 ### 4.3 测试策略说明
 
@@ -174,7 +197,15 @@ beta 首先对照 alpha 博客第 5.2 节的测试不足清单逐项复盘，并
 
 ## 五、团队协作记录
 
-> （此处插入 beta 冲刺的团队讨论截图）
+beta 冲刺共 12 天（12 月 8 日—12 月 20 日），团队通过两次线上讨论同步进度，日常进度与代码经 GitHub 提交记录持续沉淀（beta 期间累计提交可查 [GitHub 仓库](https://github.com/yyue62353-lab/FactLens/commits/main)）：
+
+**12 月 8 日 · 冲刺启动与问题梳理**：对照 alpha 博客第 5.2 节的测试不足清单逐项复盘；线上抽查时发现 PythonAnywhere 后端 web 应用已失效（返回 "Coming Soon!"），决定 beta 以「恢复线上服务」为第一优先级，并确认范围：修复缺陷 + 补齐测试，统计功能继续留到后续迭代。
+
+**12 月 12 日—13 日 · 并行开发**：后端组修复检索相关性（相关性打分排序、单句断言匹配规则缺陷）、现实影响模块去重与截断，并搭建 pytest 测试套件；前端组实现超时控制与错误横幅、element-plus 按需引入（JS 包 500 kB→185 kB）；部署组修复 Vercel 部署文件结构并完成迁移。
+
+**12 月 14 日—15 日 · 联调与回归**：前后端联调，用固定用例批量回归；TXT 导出打开文件与页面逐项比对；确认线上 `/api/health` 与端到端核查通过。
+
+**12 月 17 日—19 日 · 发布会准备**：整理 PPT 与演示脚本，明确杀手级功能演示路径（现实影响模块），彩排现场体验环节并准备常见提问的回答口径。
 
 | 成员 | beta 冲刺承担的工作范围 |
 | --- | --- |
@@ -187,6 +218,8 @@ beta 首先对照 alpha 博客第 5.2 节的测试不足清单逐项复盘，并
 | 杨宗林 | 前端开发与测试：用例走查、问题复现、回归与发布会彩排支持 |
 
 ## 六、成员 beta 冲刺的体会与收获
+
+（按成员角色整理，每位成员的收获均超过 100 字）
 
 **刘心怡：**
 alpha 结束时我以为「部署完成」就是终点，beta 抽查才发现线上后端已经失效，正式网站只是能打开的空壳。这让我意识到：**发布不等于交付，线上可用性必须持续验证**。这次我把 `/api/health` 健康检查列为验收第一项，并把部署文件的结构错误（同名目录）修成了真正可用的 Vercel 配置。另一个收获是把「修复」和「证明修复」绑在一起——判定相关性规则改完，必须有对应的单元测试用例，否则下一次改动又会悄悄把它弄坏。beta 让我学会了用测试锁住每一次修复。

@@ -1,0 +1,77 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Doinb\AppData\Local\Programs\Python\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Desktop\Èí¼þ¹¤³Ì\factlens-team-repo\factlens-backend
+plugins: anyio-4.16.0
+collecting ... collected 62 items
+
+tests/test_agent.py::test_type_map_covers_four_conclusions PASSED        [  1%]
+tests/test_agent.py::test_clean_claims_splits_and_filters PASSED         [  3%]
+tests/test_agent.py::test_clean_claims_caps_at_three PASSED              [  4%]
+tests/test_agent.py::test_clean_claims_empty_fallback PASSED             [  6%]
+tests/test_agent.py::test_judge_no_llm_no_relevant_sources_is_unknown PASSED [  8%]
+tests/test_agent.py::test_judge_no_llm_authority_support_is_true PASSED  [  9%]
+tests/test_agent.py::test_judge_no_llm_authority_against_is_false PASSED [ 11%]
+tests/test_agent.py::test_judge_no_llm_single_word_claim_can_match PASSED [ 12%]
+tests/test_agent.py::test_judge_no_llm_relevant_but_ambiguous_is_unknown PASSED [ 14%]
+tests/test_agent.py::test_dedup_sources_by_url PASSED                    [ 16%]
+tests/test_agent.py::test_check_full_flow_without_llm PASSED             [ 17%]
+tests/test_agent.py::test_check_rejects_empty_text PASSED                [ 19%]
+tests/test_agent.py::test_check_dedups_sources_across_claims PASSED      [ 20%]
+tests/test_config.py::test_load_dotenv_reads_key_values_and_skips_comments PASSED [ 22%]
+tests/test_config.py::test_load_dotenv_does_not_override_existing_env PASSED [ 24%]
+tests/test_config.py::test_config_defaults PASSED                        [ 25%]
+tests/test_config.py::test_config_reads_env_overrides PASSED             [ 27%]
+tests/test_config.py::test_config_module_level_singleton_exists PASSED   [ 29%]
+tests/test_impact.py::test_norm_strips_protocol_www_query_fragment PASSED [ 30%]
+tests/test_impact.py::test_allowed_url_exact_and_prefix_match PASSED     [ 32%]
+tests/test_impact.py::test_clean_event_drops_unverifiable_source PASSED  [ 33%]
+tests/test_impact.py::test_clean_event_keeps_verified_event_and_both_field_sets PASSED [ 35%]
+tests/test_impact.py::test_clean_event_requires_name PASSED              [ 37%]
+tests/test_impact.py::test_clean_impact_requires_title_and_detail PASSED [ 38%]
+tests/test_impact.py::test_clean_impact_kind_is_speculation PASSED       [ 40%]
+tests/test_impact.py::test_build_no_judgment_returns_empty_with_notice PASSED [ 41%]
+tests/test_impact.py::test_build_drops_all_events_when_none_verifiable PASSED [ 43%]
+tests/test_impact.py::test_build_dedups_events_by_name PASSED            [ 45%]
+tests/test_impact.py::test_build_caps_events_and_impacts PASSED          [ 46%]
+tests/test_impact.py::test_build_notice_when_no_llm PASSED               [ 48%]
+tests/test_impact.py::test_build_truncates_long_text PASSED              [ 50%]
+tests/test_main.py::test_health_ok PASSED                                [ 51%]
+tests/test_main.py::test_check_rejects_empty_text PASSED                 [ 53%]
+tests/test_main.py::test_check_rejects_missing_text PASSED               [ 54%]
+tests/test_main.py::test_check_rejects_too_long_text PASSED              [ 56%]
+tests/test_main.py::test_check_success PASSED                            [ 58%]
+tests/test_main.py::test_check_internal_error_returns_500 PASSED         [ 59%]
+tests/test_searcher.py::test_source_to_dict_and_default_domain PASSED    [ 61%]
+tests/test_searcher.py::test_source_keeps_explicit_domain PASSED         [ 62%]
+tests/test_searcher.py::test_domain_of[https://www.gov.cn/x-gov.cn] PASSED [ 64%]
+tests/test_searcher.py::test_domain_of[http://news.people.com.cn/a.html-news.people.com.cn] PASSED [ 66%]
+tests/test_searcher.py::test_domain_of[not-a-url-] PASSED                [ 67%]
+tests/test_searcher.py::test_domain_of[-] PASSED                         [ 69%]
+tests/test_searcher.py::test_clean_strips_html_and_whitespace PASSED     [ 70%]
+tests/test_searcher.py::test_sub_queries_short_query_returns_as_is PASSED [ 72%]
+tests/test_searcher.py::test_sub_queries_splits_on_connectives PASSED    [ 74%]
+tests/test_searcher.py::test_query_words[\u5730\u7403\u662f\u592a\u9633\u7cfb\u7684\u4e00\u9897\u884c\u661f-expected_words0] PASSED [ 75%]
+tests/test_searcher.py::test_query_words[\u5403\u80e1\u841d\u535c\u5bf9\u773c\u775b\u597d-expected_words1] PASSED [ 77%]
+tests/test_searcher.py::test_query_words[\u559d\u516b\u676f\u6c34\u80fd\u9884\u9632\u611f\u5192\u5417-expected_words2] PASSED [ 79%]
+tests/test_searcher.py::test_query_words[COVID-19 vaccine safety-expected_words3] PASSED [ 80%]
+tests/test_searcher.py::test_query_words[2024 \u5e74-expected_words4] PASSED [ 82%]
+tests/test_searcher.py::test_relevance_score_orders_relevant_first PASSED [ 83%]
+tests/test_searcher.py::test_search_bing_parses_results PASSED           [ 85%]
+tests/test_searcher.py::test_search_bing_handles_network_error PASSED    [ 87%]
+tests/test_searcher.py::test_search_orders_relevant_first_with_bing PASSED [ 88%]
+tests/test_searcher.py::test_search_ddg_html_parses_results PASSED       [ 90%]
+tests/test_searcher.py::test_search_ddg_html_handles_network_error PASSED [ 91%]
+tests/test_searcher.py::test_search_prefers_ddg_html_and_dedups PASSED   [ 93%]
+tests/test_searcher.py::test_search_dedups_limits_and_orders_by_relevance PASSED [ 95%]
+tests/test_searcher.py::test_search_empty_result_returns_empty_list PASSED [ 96%]
+tests/test_searcher.py::test_search_handles_request_error PASSED         [ 98%]
+tests/test_searcher.py::test_search_assertion_shape PASSED               [100%]
+
+============================== warnings summary ===============================
+C:\Users\Doinb\AppData\Local\Programs\Python\Python312\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\Doinb\AppData\Local\Programs\Python\Python312\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 62 passed, 1 warning in 0.65s ========================
