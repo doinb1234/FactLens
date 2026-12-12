@@ -1,0 +1,13 @@
+# Render Blueprint：一键部署 FactLens 后端（render.com，国内可访问）
+# 部署方式：Render 控制台 → Blueprint → 选择本仓库 → Apply
+# 说明：LLM key 等密钥不写入本文件，创建后到服务 Settings → Environment 手动添加
+#   LLM_API_KEY / LLM_BASE_URL / LLM_MODEL（见 factlens-backend/.env.example）
+services:
+  - type: web
+    name: factlens-api
+    runtime: python
+    rootDir: factlens-backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
