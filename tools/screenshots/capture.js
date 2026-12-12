@@ -26,7 +26,7 @@ const EDGE = getArg('--edge',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe')
 const OUT = path.resolve(REPO_ROOT, getArg('--out', 'docs/beta/assets'))
 const CLAIM = getArg('--claim', '地球是太阳系的一颗行星')
-const BASE = 'http://localhost:5173'
+const BASE = getArg('--base', 'http://localhost:5173')
 
 mkdirSync(OUT, { recursive: true })
 
