@@ -12,7 +12,7 @@
 
 冲刺周期：2026 年 12 月 8 日—12 月 20 日。
 
-项目体验：[FactLens 正式网站](https://factlens-dn7.pages.dev)（备用入口 [GitHub Pages 版](https://doinb1234.github.io/FactLens/app/)）；团队仓库：[GitHub / FactLens](https://github.com/yyue62353-lab/FactLens)。
+项目体验：[FactLens 在线版](https://doinb1234.github.io/FactLens/app/)（备用入口 [factlens-dn7.pages.dev](https://factlens-dn7.pages.dev)）；团队仓库：[GitHub / FactLens](https://github.com/yyue62353-lab/FactLens)。
 
 ---
 
@@ -20,12 +20,12 @@
 
 beta 冲刺围绕「把 alpha 的承诺真正兑现」展开：**恢复线上服务、修复遗留缺陷、补齐自动化测试**。
 
-- **线上服务恢复**：alpha 结束后 PythonAnywhere 上的后端 web 应用失效，线上核查功能不可用。beta 将后端重新部署到 Vercel（无服务器），并加回健康检查接口。
+- **线上服务恢复**：alpha 结束后 PythonAnywhere 上的后端 web 应用失效，线上核查功能不可用。beta 将后端重新部署到 PythonAnywhere 免费版（全流程 API 自动化部署），线上端到端核查恢复可用。
 - **检索相关性修复**：来源按「命中查询内容词的比例」排序；修复了无大模型降级判定中「单句断言永远匹配不到来源」的规则缺陷。
 - **请求反馈修复**：前端增加 100 秒超时控制、失败横幅与一键重试，不再「一直转圈」。
 - **构建体积修复**：element-plus 改为按需引入，JS 单包从超过 500 kB 降到 **185.87 kB（gzip 70.40 kB）**，消除构建警告。
 - **现实影响模块修复**：历史事件按名称去重、长度截断，并全部纳入自动化测试。
-- **自动化单元测试**：为后端 5 个关键模块建立 pytest 测试套件（共 62 个用例，全部通过）。
+- **自动化单元测试**：为后端 5 个关键模块建立 pytest 测试套件（共 63 个用例，全部通过）。
 - **报告导出复核**：TXT 报告与页面逐项比对，八个模块内容完整。
 
 ## 二、alpha 冲刺遗留的问题、探索思路与解决过程
@@ -36,15 +36,16 @@ beta 首先对照 alpha 博客第 5.2 节的测试不足清单逐项复盘，并
 
 **问题**：alpha 结束时后端的 PythonAnywhere web 应用已下线。抽查 `https://factlens.pythonanywhere.com/api/health` 返回 "Coming Soon!" 占位页——正式网站虽然能打开，但点击「开始核查」无法完成任何核查。
 
-**探索思路**：免费主机容易被回收，团队需要一个稳定、可长期访问、且能被团队共同维护的部署方式。仓库里其实留存了一份 Vercel 部署的雏形（`vercel.json` 与 `api/index.py`），但被误建成了同名目录（`vercel.json/vercel.json`、`api/index.py/index.py`），从未生效。
+**探索思路**：先想到无服务器平台 Vercel（仓库里有一份 alpha 留下的雏形，但 `vercel.json`、`api/index.py` 被误建成了同名目录，从未生效）；实测发现 **Vercel 的 API 服务器在国内网络不可达**，登录都成问题，方案被否决。随后尝试 Render，其控制台与 API 国内可达，但**免费服务要求绑定信用卡**，对团队不现实。最后回到 PythonAnywhere：免费、免信用卡、国内可访问，alpha 期间也验证过可用性——决定在 PA 免费版重建后端，并用 **PA 官方 API 把部署全流程自动化**。
 
 **解决过程**：
-1. 修复目录结构，恢复 `api/index.py`（暴露 FastAPI 的 ASGI 应用）与 `vercel.json`（全路径重写 + 60 秒超时）；
-2. 生产依赖精简为 fastapi/requests/pydantic，开发依赖拆到 `requirements-dev.txt`；
-3. 部署到 Vercel，配置 `LLM_API_KEY`、`LLM_MODEL` 等环境变量；
-4. 前端默认 `API_BASE` 改为新后端地址，`/api/health` 作为上线验收项。
+1. 修复仓库里错误的 Vercel 目录结构（留作备选部署路径）；
+2. 在 PA 重建 web 应用（Python 3.12），编写 WSGI 引导：用 `a2wsgi` 把 FastAPI(ASGI) 包成 WSGI——排查中发现 a2wsgi 1.10 起 `WSGIMiddleware` 是 WSGI→ASGI 方向，部署要用 `ASGIMiddleware`（ASGI→WSGI），通过线上错误日志定位并修复；
+3. 编写部署脚本 `tools/pa/deploy_pa.py`：文件 multipart 上传、/var/www 的 WSGI 写入、依赖安装、重载，全部走 PA API（免费版不支持定时任务、API 控制台不执行进程，这两个坑都绕过去了）；
+4. 检索源适配：PA 免费账号出网走代理，常规搜索引擎被反爬，因此把检索源切到**维基百科 JSON 接口**（PA 服务器在海外，稳定可达），并让百科检索按「整句 + 内容词短查询」多路查询，直接命中相关词条；
+5. 前端默认 `API_BASE` 改为新后端地址，`/api/health` 作为上线验收项。
 
-**验证**：`/api/health` 返回 `{"status":"ok",...}`；正式网站端到端核查通过（见第三节截图）。
+**验证**：`https://doinb1234.pythonanywhere.com/api/health` 返回 `{"status":"ok","used_llm":true,...}`；线上端到端核查「地球是太阳系的一颗行星」27 秒返回「确认属实」并附维基百科来源（见第三节截图）。
 
 ### 问题 2：检索来源单一、相关性不稳定
 
@@ -184,7 +185,7 @@ beta 首先对照 alpha 博客第 5.2 节的测试不足清单逐项复盘，并
 ### 4.2 运行结果
 
 ```text
-> pytest tests/ -v   （共 62 个用例，全部通过）
+> pytest tests/ -v   （共 63 个用例，全部通过）
 ```
 
 ![pytest 运行结果](https://raw.githubusercontent.com/yyue62353-lab/FactLens/main/docs/beta/assets/09-pytest.png)
@@ -252,7 +253,8 @@ beta 我在用例走查和回归上花的时间最多。每次修完一个缺陷
 
 ## 八、交付入口
 
-- 项目体验：[FactLens 正式网站](https://factlens-dn7.pages.dev)（备用入口 [GitHub Pages 版](https://doinb1234.github.io/FactLens/app/)）
+- 项目体验：[FactLens 在线版](https://doinb1234.github.io/FactLens/app/)（备用入口 [factlens-dn7.pages.dev](https://factlens-dn7.pages.dev)）
+- 后端健康检查：https://doinb1234.pythonanywhere.com/api/health
 - 团队 GitHub 仓库：[yyue62353-lab/FactLens](https://github.com/yyue62353-lab/FactLens)（beta 全部代码、测试与文档已更新）
 - 发布会 PPT：[FactLens-beta冲刺发布会.pptx](https://github.com/yyue62353-lab/FactLens/blob/main/docs/beta/FactLens-beta%E5%86%B2%E5%88%BA%E5%8F%91%E5%B8%83%E4%BC%9A.pptx)
 - 第一次团队作业 / 第二次团队作业 / 第三次团队作业（alpha 冲刺）链接

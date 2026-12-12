@@ -49,29 +49,35 @@ main（接口校验、成功路径与 500 兜底）。
 3. 无需充值，免费模型直接可用
 4. 填入 `.env` 的 `LLM_API_KEY`（或部署平台的环境变量）
 
-## 部署上线（Vercel，beta 冲刺方案）
-1. 把代码推到团队 GitHub 仓库（`yyue62353-lab/FactLens`）
-2. 打开 https://vercel.com → 用 GitHub 账号登录 → **Add New… → Project**
-3. 导入仓库 `yyue62353-lab/FactLens`（或你的 fork）
-4. 配置：
-   - Framework Preset：**Other**
-   - Root Directory：**`factlens-backend`**
-   - 其余默认
-5. Environment Variables 添加（项目 Settings → Environment Variables）：
-   - `LLM_API_KEY`：你的大模型 key
-   - `LLM_BASE_URL`：默认 `https://open.bigmodel.cn/api/paas/v4`（用别的模型就改）
-   - `LLM_MODEL`：默认 `glm-4.7-flash`
-   - （可选）`SEARCH_API` / `SEARCH_RESULT_BASE`：切换检索源
-6. Deploy，得到 `https://<项目名>.vercel.app`
-7. 验证：访问 `https://<项目名>.vercel.app/api/health` 应返回 `{"status":"ok",...}`
-8. 前端 `src/App.vue` 里的默认 `API_BASE` 指向该地址（或构建时设 `VITE_API_BASE`），重新部署前端
+## 部署上线（PythonAnywhere 免费版，beta 冲刺实际方案）
 
-> Vercel 免费版无休眠问题；单次函数最长 60 秒（已在 vercel.json 配置），
-> 核查一般在 10~30 秒内返回。若某次请求超时，前端会提示并可一键重试。
+> 选型背景：Vercel 服务器在国内网络不可达；Render 免费服务要求绑定信用卡；
+> PythonAnywhere 免费、免卡、国内可访问，alpha 期间已验证。
 
-## 部署上线（Render 免费，备选）
-1. 到 https://render.com 用 GitHub 登录 → New + → Web Service → 选择仓库
-2. Root Directory：`factlens-backend`；Build：`pip install -r requirements.txt`；
-   Start：`uvicorn app.main:app --host 0.0.0.0 --port 8000`；Instance Type：Free
-3. Environment 添加 `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL`
-4. 免费实例闲置 15 分钟会休眠，演示前先访问一次后端地址唤醒（约 30 秒冷启动）
+线上地址：**https://doinb1234.pythonanywhere.com**（健康检查 `/api/health`）。
+
+首次部署步骤：
+1. 在 pythonanywhere.com 注册免费账号，Web 标签 → Add a new web app →
+   **Manual configuration** → Python 3.12（免费域名）；
+2. Account → API token 创建一个 token；
+3. 本机设置 `PA_TOKEN`、`PA_USER`（PA 用户名）环境变量后运行
+   `python tools/pa/deploy_pa.py`：通过 PA API 上传 app 代码 → 写入 /var/www
+   的 WSGI 引导（含密钥，仅存服务器）→ 重载 web 应用 → 输出健康检查结果；
+4. 依赖安装（仅首次）：在 PA 网页 Bash 控制台执行一次
+   `python3.12 -m pip install --user -r requirements.txt`。
+
+注意事项（都是踩过的坑）：
+- **a2wsgi 1.10 起 `WSGIMiddleware` 是 WSGI→ASGI 方向**，PA（uWSGI/WSGI）要
+  用 `ASGIMiddleware` 把 FastAPI 包成 WSGI（见 `wsgi.py`）；
+- PA 免费账号出网走代理，常规搜索引擎被反爬：服务器环境已把检索源切到
+  维基百科 JSON 接口（`SEARCH_API`/`SEARCH_RESULT_BASE`），检索层会用
+  「整句 + 内容词短查询」多路查询保证命中相关词条；
+- 免费版每天 100 CPU 秒（每次核查实际 CPU 占用约 2~5 秒，够日常演示）；
+- 免费 web 应用有到期时间（约一个月），到期前在 PA 网页上点击续期即可。
+
+## 部署上线（备选：Vercel / Render）
+
+- **Vercel**：仓库已备好 `vercel.json` 与 `api/index.py`（Root Directory 选
+  `factlens-backend`）。注意国内网络访问不了 vercel.com，需海外网络操作。
+- **Render**：仓库根目录有 `render.yaml` 蓝图（Console → Blueprint → Apply）。
+  注意免费服务要求绑定信用卡。

@@ -288,9 +288,14 @@ def search(query: str, num: int = None) -> list:
     add(_search_ddg_html(query, num))
 
     # 2) 副源：JSON 接口（百科类 list 接口 或 DDG 即时答案）
+    #    百科接口对长句匹配差，先整句、再用内容词短查询补直接相关的词条
     if len(merged) < num * 2:
         if _RESULT_BASE:
-            add(_search_list_api(query, num))
+            words = [w for w in _query_words(query) if len(w) <= 10 and w != query][:3]
+            for w in [query] + words:
+                add(_search_list_api(w, num))
+                if len(merged) >= num * 2:
+                    break
         else:
             add(_search_instant_api(query, num))
 

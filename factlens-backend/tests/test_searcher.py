@@ -238,3 +238,24 @@ def test_search_assertion_shape(monkeypatch):
     assert out["query"] == "地球是太阳系的一颗行星"
     assert isinstance(out["sources"], list)
     assert all({"title", "url", "snippet", "domain"} <= set(s) for s in out["sources"])
+
+
+def test_search_list_api_uses_word_queries(monkeypatch):
+    # 百科 list 接口：整句命中差时，用内容词短查询补直接相关词条
+    seen_queries = []
+
+    def fake_get(url, params=None, **kw):
+        seen_queries.append(params.get("srsearch"))
+        return _FakeResp({"query": {"search": [
+            {"title": f"结果-{params.get('srsearch')}", "snippet": "s"},
+        ]}})
+
+    monkeypatch.setattr(searcher, "_RESULT_BASE", "https://example.com/wiki/")
+    monkeypatch.setattr(searcher.requests, "get", fake_get)
+    monkeypatch.setattr(searcher.requests, "post", lambda *a, **kw: _FakePostResp(""))
+
+    rs = search("双黄连口服液可以预防或治疗新冠病毒感染吗", num=3)
+    assert len(rs) >= 1
+    assert any("双黄连口服液" in q for q in seen_queries)  # 短词查询被发起
+    urls = [r.url for r in rs]
+    assert len(urls) == len(set(urls))

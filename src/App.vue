@@ -3,8 +3,8 @@
 import { ref, computed, watch, onMounted, nextTick } from 'vue'
 // ElMessage 由 unplugin-auto-import 按需注入（见 vite.config.js）
 
-// beta 冲刺起后端部署在 Vercel；本地联调可用 VITE_API_BASE 覆盖
-const API_BASE = import.meta.env.VITE_API_BASE || 'https://factlens.vercel.app'
+// beta 冲刺起后端部署在 PythonAnywhere（国内可访问）；本地联调可用 VITE_API_BASE 覆盖
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://doinb1234.pythonanywhere.com'
 const CHECK_TIMEOUT_MS = 100 * 1000
 
 const currentPage = ref('home')

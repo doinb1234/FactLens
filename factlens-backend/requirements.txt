@@ -1,4 +1,5 @@
-# 生产依赖（Vercel 部署只安装这个文件）
+# 生产依赖（Vercel / PythonAnywhere 部署都安装这个文件）
 fastapi>=0.110
 requests>=2.31
 pydantic>=2.5
+a2wsgi>=1.7
